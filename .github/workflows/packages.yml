@@ -1,0 +1,73 @@
+# Builds the flake's packages and pushes them to mshnwq.cachix.org, so devenv
+# shells download them instead of compiling.
+name: packages
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - flake.nix
+      - flake.lock
+      - bin/**
+      - pkgs/**
+      - .github/workflows/packages.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Explicit bash = `bash -eo pipefail`: without it a failed `nix build | tee` passes.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Attribute names in pkgs/default.nix; one runner each, in parallel.
+        package:
+          - default
+          - glim
+          - fmtron
+          - sparta
+          - scout
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      # Adds mshnwq as a substituter. Pushing is explicit below, so only the
+      # result's closure goes up, not build-time paths.
+      - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18.0.0
+        with:
+          name: mshnwq
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          skipPush: true
+
+      - name: Build
+        run: |
+          nix build -L --print-out-paths --no-link \
+            ".#packages.x86_64-linux.${{ matrix.package }}" | tee out-path
+
+      # Pull requests only build. The pin keeps the last 3 builds safe from
+      # cachix garbage collection, for projects locked to an older commit.
+      - name: Push and pin
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          xargs cachix push mshnwq < out-path
+          cachix pin mshnwq "devenv-init-${{ matrix.package }}" "$(cat out-path)" --keep-revisions 3
+
+      - name: Summary
+        run: |
+          echo "${{ matrix.package }}: \`$(cat out-path)\`" >> "$GITHUB_STEP_SUMMARY"
