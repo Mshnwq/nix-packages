@@ -40,6 +40,7 @@ jobs:
           - default
           - glim
           - fmtron
+          - mermaid-ascii
           - sparta
           - scout
     steps:

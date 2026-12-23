@@ -1,5 +1,8 @@
 # yaml-language-server: $schema=https://devenv.sh/devenv.schema.json
 inputs:
+  # No nixpkgs follows: it would change the store paths and miss the cache
+  devenv-init:
+    url: github:mshnwq/devenv-init
   git-hooks:
     url: github:cachix/git-hooks.nix
     inputs:
@@ -7,3 +10,4 @@ inputs:
         follows: nixpkgs
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
+    # follows: devenv-init/nixpkgs

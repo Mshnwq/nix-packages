@@ -9,6 +9,7 @@ in
   default = callPackage ./scripts { };
   glim = callPackage ./glim { inherit glim-unwrapped; };
   fmtron = callPackage ./fmtron { };
+  mermaid-ascii = callPackage ./mermaid-ascii { };
   sparta = callPackage ./sparta { };
   scout = callPackage ./scout { };
 }
