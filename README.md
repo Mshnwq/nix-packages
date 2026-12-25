@@ -56,6 +56,8 @@ Each script prints its usage with `-h` or on a bad argument.
 | `packages.glim`           | [glim](https://github.com/junkdog/glim) wrapper that reads `GLIM_TOKEN` and `GLIM_FILTER` from the env or `.env` |
 | `packages.fmtron`         | [fmtron](https://github.com/barafael/fmtron)                       |
 | `packages.mermaid-ascii`  | [mermaid-ascii](https://github.com/AlexanderGrooff/mermaid-ascii) draws Mermaid graphs as text |
+| `packages.merman`         | [merman](https://github.com/Latias94/merman) renders Mermaid to SVG, PNG, PDF or text (`merman-cli`) |
+| `packages.mercat`         | [mercat](https://github.com/tawago/mercat) terminal Mermaid renderer |
 | `packages.sparta`         | [SPARTA](https://github.com/sparta/sparta) DSMC simulator          |
 | `apps.scout`              | Ephemeral `docker scout` (plugin downloaded into `./.docker`)      |
 

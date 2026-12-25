@@ -10,6 +10,8 @@ in
   glim = callPackage ./glim { inherit glim-unwrapped; };
   fmtron = callPackage ./fmtron { };
   mermaid-ascii = callPackage ./mermaid-ascii { };
+  merman = callPackage ./merman { };
+  mercat = callPackage ./mercat { };
   sparta = callPackage ./sparta { };
   scout = callPackage ./scout { };
 }

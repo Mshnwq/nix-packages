@@ -41,6 +41,8 @@ jobs:
           - glim
           - fmtron
           - mermaid-ascii
+          - merman
+          - mercat
           - sparta
           - scout
     steps:
