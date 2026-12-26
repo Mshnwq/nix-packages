@@ -17,6 +17,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "--package"
     "merman-cli"
   ];
+  # Upstream's release profile: LTO, size-optimized, stripped.
+  buildType = "dist";
   doCheck = false;
   meta.mainProgram = "merman-cli";
 })
