@@ -14,4 +14,5 @@ in
   mercat = callPackage ./mercat { };
   sparta = callPackage ./sparta { };
   scout = callPackage ./scout { };
+  dclint = callPackage ./dclint { };
 }

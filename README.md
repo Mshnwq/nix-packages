@@ -59,6 +59,7 @@ Each script prints its usage with `-h` or on a bad argument.
 | `packages.merman`         | [merman](https://github.com/Latias94/merman) renders Mermaid to SVG, PNG, PDF or text (`merman-cli`) |
 | `packages.mercat`         | [mercat](https://github.com/tawago/mercat) terminal Mermaid renderer |
 | `packages.sparta`         | [SPARTA](https://github.com/sparta/sparta) DSMC simulator          |
+| `packages.dclint`         | [dclint](https://github.com/zavoloklom/docker-compose-linter) lints Docker Compose files |
 | `apps.scout`              | Ephemeral `docker scout` (plugin downloaded into `./.docker`)      |
 
 ## Layout
