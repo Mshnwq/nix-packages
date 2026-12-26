@@ -60,6 +60,7 @@ Each script prints its usage with `-h` or on a bad argument.
 | `packages.mercat`         | [mercat](https://github.com/tawago/mercat) terminal Mermaid renderer |
 | `packages.sparta`         | [SPARTA](https://github.com/sparta/sparta) DSMC simulator          |
 | `packages.dclint`         | [dclint](https://github.com/zavoloklom/docker-compose-linter) lints Docker Compose files |
+| `packages.ktailctl`       | [KTailctl](https://github.com/f-koehler/KTailctl), a Tailscale GUI |
 | `packages.kcaster`        | [kcaster](https://github.com/Mshnwq/kcaster) shows the keys you press |
 | `apps.scout`              | Ephemeral `docker scout` (plugin downloaded into `./.docker`)      |
 

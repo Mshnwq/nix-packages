@@ -17,4 +17,5 @@ in
   scout = callPackage ./scout { };
   dclint = callPackage ./dclint { };
   kcaster = callPackage ./kcaster { };
+  ktailctl = callPackage ./ktailctl { };
 }
