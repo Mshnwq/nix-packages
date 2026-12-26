@@ -1,5 +1,6 @@
 # All packages of the flake. A new one also goes in the matrix of
-# .github/workflows/packages.yml, or it is never pushed to the cache.
+# .github/workflows/packages.yml (kcaster has a job of its own there), or it
+# is never pushed to the cache.
 { pkgs }:
 let
   inherit (pkgs) callPackage;
