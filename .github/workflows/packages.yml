@@ -60,10 +60,49 @@ jobs:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           skipPush: true
 
-      - name: Build
+      # kcaster's repo is private. Its source goes into the store under the name
+      # and hash fetchFromGitHub expects, so the build never downloads it.
+      # KCASTER_TOKEN: fine-grained, read-only Contents on that repo; expires.
+      - name: kcaster version
+        if: matrix.package == 'kcaster'
+        id: kcaster
         run: |
-          nix build -L --print-out-paths --no-link \
+          echo "version=$(nix eval --raw .#packages.x86_64-linux.kcaster.version)" \
+            >> "$GITHUB_OUTPUT"
+
+      - name: kcaster source
+        if: matrix.package == 'kcaster'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Mshnwq/kcaster
+          ref: v${{ steps.kcaster.outputs.version }}
+          token: ${{ secrets.KCASTER_TOKEN }}
+          persist-credentials: false
+          path: kcaster-src
+
+      - name: Add kcaster source to the store
+        if: matrix.package == 'kcaster'
+        run: |
+          rm -rf kcaster-src/.git
+          nix store add --name source ./kcaster-src
+          rm -rf kcaster-src
+
+      # No -L for kcaster: this log is public, and GHC warnings quote source.
+      - name: Build
+        env:
+          LOG_FLAG: ${{ matrix.package != 'kcaster' && '-L' || '' }}
+        run: |
+          nix build ${LOG_FLAG:+"$LOG_FLAG"} --print-out-paths --no-link \
             ".#packages.x86_64-linux.${{ matrix.package }}" | tee out-path
+
+      # Only the binary may be published, never a source tree.
+      - name: Check the closure
+        if: matrix.package == 'kcaster'
+        run: |
+          if nix-store -qR "$(cat out-path)" | grep -- '-source$'; then
+            echo "the closure holds a source tree, not pushing" >&2
+            exit 1
+          fi
 
       # Pull requests only build. The pin keeps the last 3 builds safe from
       # cachix garbage collection, for projects locked to an older commit.

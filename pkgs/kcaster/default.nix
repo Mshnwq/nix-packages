@@ -1,4 +1,6 @@
-# Adapted from nix/package.nix in Mshnwq/keynad, with the source fetched by tag.
+# Adapted from nix/package.nix in Mshnwq/kcaster, with the source fetched by tag.
+# The repo is private: CI adds the source to the store before building (see the
+# workflow), so nothing here downloads it. The binary it pushes is public.
 # On a bump: version and hash, and check that file for new dependencies.
 {
   lib,
@@ -27,7 +29,7 @@ let
       inherit version;
       src = fetchFromGitHub {
         owner = "Mshnwq";
-        repo = "keynad";
+        repo = "kcaster";
         tag = "v${version}";
         hash = "sha256-AU7qS6IstAXHKZruJRyrmWs4L7XA78DmTayVt/1irrw=";
       };
@@ -42,7 +44,7 @@ let
         export FONTCONFIG_FILE=${makeFontsConf { fontDirectories = [ dejavu_fonts ]; }}
       '';
       description = "Keystroke visualizer for Wayland and the terminal";
-      homepage = "https://github.com/Mshnwq/keynad";
+      homepage = "https://github.com/Mshnwq/kcaster";
       license = lib.licenses.mit;
       platforms = lib.platforms.linux;
       mainProgram = "kcaster";
