@@ -61,6 +61,7 @@ Each script prints its usage with `-h` or on a bad argument.
 | `packages.sparta`         | [SPARTA](https://github.com/sparta/sparta) DSMC simulator          |
 | `packages.dclint`         | [dclint](https://github.com/zavoloklom/docker-compose-linter) lints Docker Compose files |
 | `packages.ktailctl`       | [KTailctl](https://github.com/f-koehler/KTailctl), a Tailscale GUI |
+| `packages.btop`           | [btop](https://github.com/aristocratos/btop) 1.4.7, without the 1.4.8 memory runaway |
 | `packages.kcaster`        | [kcaster](https://github.com/Mshnwq/kcaster) shows the keys you press |
 | `apps.scout`              | Ephemeral `docker scout` (plugin downloaded into `./.docker`)      |
 

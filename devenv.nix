@@ -8,8 +8,6 @@ in
   cachix.pull = [ "mshnwq" ];
   packages = [
     tools.default
-    tools.glim
-    tools.fmtron
   ];
 
   # https://devenv.sh/reference/options/#dotenvenable

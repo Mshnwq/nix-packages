@@ -18,4 +18,5 @@ in
   dclint = callPackage ./dclint { };
   kcaster = callPackage ./kcaster { };
   ktailctl = callPackage ./ktailctl { };
+  btop = callPackage ./btop { };
 }
