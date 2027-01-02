@@ -63,7 +63,25 @@ Each script prints its usage with `-h` or on a bad argument.
 | `packages.ktailctl`       | [KTailctl](https://github.com/f-koehler/KTailctl), a Tailscale GUI |
 | `packages.btop`           | [btop](https://github.com/aristocratos/btop) 1.4.7, without the 1.4.8 memory runaway |
 | `packages.kcaster`        | [kcaster](https://github.com/Mshnwq/kcaster) shows the keys you press |
+| `packages.dev-mcp-nixos`  | `dev-mcp-nixos`, one shared [mcp-nixos](https://github.com/utensils/mcp-nixos) server for all repos (see below) |
 | `apps.scout`              | Ephemeral `docker scout` (plugin downloaded into `./.docker`)      |
+
+## Shared `nixos` MCP server
+
+```nix
+# devenv.nix
+claude.code.mcpServers.nixos = {
+  type = "stdio";
+  command = lib.getExe inputs.devenv-init.packages.${pkgs.stdenv.hostPlatform.system}.dev-mcp-nixos;
+  # args = [ "--idle" "5m" ];
+};
+```
+
+Each Claude runs this small command, which passes its requests to one mcp-nixos
+for all repos. The first request starts that server, and it stops after a minute
+without any. `dev-mcp-nixos -h` lists the options (port, idle time, memory
+limit, unit name). A new version or new options apply after
+`systemctl --user stop mcp-nixos.socket mcp-nixos.service`.
 
 ## Layout
 

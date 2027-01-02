@@ -19,4 +19,5 @@ in
   kcaster = callPackage ./kcaster { };
   ktailctl = callPackage ./ktailctl { };
   btop = callPackage ./btop { };
+  dev-mcp-nixos = callPackage ./dev-mcp-nixos { };
 }

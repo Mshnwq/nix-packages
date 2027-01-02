@@ -18,6 +18,7 @@ shells. CI builds it and pushes to `mshnwq.cachix.org`.
 | `pkgs/scripts/` | `packages.default`: installs and wraps `bin/` |
 | `pkgs/glim/`, `pkgs/glim-unwrapped/` | Config wrapper, and the binary it runs |
 | `pkgs/{fmtron,mermaid-ascii,merman,mercat,sparta,dclint,kcaster,ktailctl}/` | Upstream tools at pinned commits |
+| `pkgs/dev-mcp-nixos/` | stdio MCP command that shares one mcp-nixos between all Claudes; script and package |
 | `archive/` | Retired packages, not built or exposed (markdown-oxide) |
 | `pkgs/scout/` | Ephemeral `docker scout`; also `apps.scout` |
 | `bin/dev-*` | Scripts run in a shell (greeting, compose, helm, CI lint) |

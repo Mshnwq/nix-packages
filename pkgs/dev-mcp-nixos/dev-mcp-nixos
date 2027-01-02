@@ -1,0 +1,113 @@
+usage() {
+  cat <<'USAGE'
+Usage: dev-mcp-nixos [serve] [options]
+
+A stdio MCP server for Claude Code that passes every request to one mcp-nixos,
+shared by the Claudes of all repos. That one listens on 127.0.0.1:<port> through
+a systemd user socket, which this command sets up if needed: the first request
+starts it, and it stops again when idle. If the socket is already up, its
+version and options stay as they are.
+
+  --port PORT          port of the shared server (8765)
+  --backend-port PORT  port of the server behind the proxy (8766)
+  --idle TIME          stop after this long without a connection (60s)
+  --memory SIZE        memory limit (300M)
+  --unit NAME          systemd unit name (mcp-nixos)
+  -h, --help           this text
+
+A second server needs its own --unit, --port and --backend-port.
+`serve` is what the socket starts; don't run it by hand.
+USAGE
+}
+
+port=8765 backend_port=8766 idle=60s memory=300M unit=mcp-nixos serve=
+
+if [ "${1:-}" = serve ]; then
+  serve=1
+  shift
+fi
+
+while [ $# -gt 0 ]; do
+  case $1 in
+  -h | --help)
+    usage
+    exit
+    ;;
+  --port | --backend-port | --idle | --memory | --unit)
+    [ $# -ge 2 ] || {
+      echo "dev-mcp-nixos: $1 needs a value" >&2
+      exit 2
+    }
+    case $1 in
+    --port) port=$2 ;;
+    --backend-port) backend_port=$2 ;;
+    --idle) idle=$2 ;;
+    --memory) memory=$2 ;;
+    --unit) unit=$2 ;;
+    esac
+    shift 2
+    ;;
+  *)
+    echo "dev-mcp-nixos: unknown argument: $1" >&2
+    usage >&2
+    exit 2
+    ;;
+  esac
+done
+
+reserve_port() {
+  systemctl --user is-active -q "$unit.socket" && return
+  systemctl --user reset-failed "$unit.socket" "$unit.service" 2>/dev/null || true
+  # realpath: the store path, not a link in a shell profile that may go away
+  systemd-run --user --quiet --unit="$unit" \
+    --socket-property=ListenStream="127.0.0.1:$port" \
+    -p MemoryMax="$memory" \
+    "$(realpath "$0")" serve --backend-port "$backend_port" --idle "$idle" \
+    </dev/null >&2 ||
+    # another Claude may have been faster
+    systemctl --user is-active -q "$unit.socket"
+}
+
+# One JSON-RPC message per line in, and the same out. Only replies go to stdout.
+if [ -z "$serve" ]; then
+  while IFS= read -r message; do
+    reply=
+    if reserve_port; then
+      # Retries: the server may be stopping right now. Its tools only read.
+      reply=$(curl -sS --max-time 120 --retry 2 --retry-delay 1 --retry-all-errors \
+        -H 'Content-Type: application/json' \
+        -H 'Accept: application/json, text/event-stream' \
+        --data-binary @- "http://127.0.0.1:$port/mcp" <<<"$message") || reply=
+    fi
+    data=$(sed -n 's/\r$//; s/^data: //p' <<<"$reply")
+    if [ -n "$data" ]; then
+      printf '%s\n' "$data"
+    else
+      # No result: an error for a request, or Claude waits forever. Nothing for
+      # a notification.
+      jq -c --arg reply "$reply" 'select(.method and .id != null) | {
+        jsonrpc: "2.0",
+        id,
+        error: (($reply | fromjson? | .error?) //
+          { code: -32603, message: "dev-mcp-nixos: no answer from mcp-nixos" })
+      }' <<<"$message" || true
+    fi
+  done
+  exit
+fi
+
+# The host's own systemd: Fedora and others, then NixOS
+for proxyd in /usr/lib/systemd/systemd-socket-proxyd \
+  /run/current-system/systemd/lib/systemd/systemd-socket-proxyd; do
+  [ -x "$proxyd" ] && break
+done
+
+# fd 3 is the socket from systemd; only the proxy may hold it
+MCP_NIXOS_TRANSPORT=http MCP_NIXOS_STATELESS_HTTP=1 \
+  MCP_NIXOS_PORT="$backend_port" mcp-nixos 3<&- &
+until (exec 4<>"/dev/tcp/127.0.0.1/$backend_port") 2>/dev/null; do
+  kill -0 $! || exit 1
+  sleep 0.1
+done
+# When the proxy exits, systemd stops the server with it
+exec "$proxyd" --exit-idle-time="$idle" "127.0.0.1:$backend_port"
